@@ -86,7 +86,9 @@ Chaque PR fonctionnelle est fusionnée séparément. Release Please met ensuite 
 unique PR `chore(main): release X.Y.Z`. Tant que cette PR reste ouverte, aucune release et
 aucun déploiement de production n’ont lieu. Sa fusion manuelle autorise la création du tag et
 de la GitHub Release ; le déploiement O2Switch ne peut commencer qu’après cette release et
-après configuration de l’environnement `production`.
+après configuration de l’environnement `production`. Le secret Actions
+`RELEASE_PLEASE_TOKEN`, décrit dans [INSTALLATION.md](INSTALLATION.md), est requis pour que ces
+événements déclenchent correctement les workflows suivants.
 
 ## Déploiement
 

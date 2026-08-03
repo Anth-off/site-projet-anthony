@@ -24,6 +24,18 @@ npm run audit:prod
 
 La sortie statique prête à publier se trouve dans `dist/`.
 
+## Préparation des releases GitHub
+
+Le réglage GitHub Actions qui interdit aux workflows d’approuver des pull requests doit rester
+désactivé. Pour permettre uniquement à Release Please de créer sa PR et sa GitHub Release,
+créez un jeton d’accès personnel à durée limitée, restreint à ce dépôt, avec les permissions
+minimales `Contents: Read and write` et `Pull requests: Read and write`. Enregistrez-le dans les
+secrets Actions du dépôt sous le nom `RELEASE_PLEASE_TOKEN` ; ne le placez jamais dans une issue,
+un fichier ou une conversation.
+
+La rotation de ce jeton est indépendante des secrets O2Switch. Sans ce secret, aucune release
+automatique ni aucun déploiement de production ne peut démarrer.
+
 ## Préparation d’O2Switch
 
 Le site est un frontend statique : il ne faut pas créer d’application dans « Setup Node.js
