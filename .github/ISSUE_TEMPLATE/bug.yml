@@ -1,0 +1,66 @@
+name: Signaler un bug
+description: Décrire un problème reproductible sur le site.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Merci de vérifier les doublons. Ne publiez aucun secret ni détail de sécurité exploitable.
+  - type: textarea
+    id: observed
+    attributes:
+      label: Problème observé
+      description: Que se passe-t-il ?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Résultat attendu
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Étapes de reproduction
+      placeholder: |
+        1. Ouvrir…
+        2. Cliquer sur…
+        3. Observer…
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environnement
+      description: Appareil, système, navigateur et versions.
+      placeholder: Windows 11, Firefox 128, ordinateur portable
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Journaux ou diagnostic
+      description: Retirez les jetons, chemins privés et données personnelles.
+      render: shell
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Captures
+      description: Ajoutez une capture anonymisée si elle aide à comprendre.
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: Fréquence
+      options: [Toujours, Souvent, Parfois, Une seule fois]
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Vérifications
+      options:
+        - label: J’ai recherché les issues similaires.
+          required: true
+        - label: J’ai retiré tout secret et toute donnée personnelle.
+          required: true

@@ -1,0 +1,42 @@
+# Dépendances et sorties
+/node_modules/
+/dist/
+/coverage/
+*.tsbuildinfo
+
+# Environnement — seul le modèle documenté est versionné
+.env
+.env.*
+!.env.example
+
+# Journaux et fichiers temporaires
+*.log
+npm-debug.log*
+.cache/
+.tmp/
+tmp/
+
+# Éditeurs et systèmes
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Secrets, certificats et archives
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.zip
+*.tar
+*.tar.gz
+
+# Restes d’outils de développement
+/.vinext/
+/.wrangler/
+/.openai/
+/outputs/
+/work/

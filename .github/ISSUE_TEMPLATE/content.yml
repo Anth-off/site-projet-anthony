@@ -1,0 +1,39 @@
+name: Suggérer un contenu ou un projet
+description: Proposer une correction éditoriale, un sujet de journal ou une idée de projet.
+title: "[Contenu] "
+labels: ["content"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Type de proposition
+      options:
+        [
+          Correction éditoriale,
+          Sujet de journal,
+          Présentation d’un projet,
+          Lien ou ressource,
+        ]
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposition
+      description: Décrivez l’idée et sa valeur pour les visiteurs.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources vérifiables
+      description: Ajoutez les liens utiles et précisez vos droits sur le contenu proposé.
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Vérifications
+      options:
+        - label: Cette proposition ne révèle aucun projet privé ni donnée personnelle.
+          required: true
+        - label: J’ai recherché les propositions similaires.
+          required: true

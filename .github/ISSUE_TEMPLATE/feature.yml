@@ -1,0 +1,70 @@
+name: Proposer une fonctionnalité
+description: Expliquer un besoin utilisateur et ses critères d’acceptation.
+title: "[Fonctionnalité] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Besoin utilisateur
+      description: Quel problème concret faut-il résoudre ?
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Fonctionnement actuel
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Solution envisagée
+    validations:
+      required: true
+  - type: input
+    id: users
+    attributes:
+      label: Utilisateurs concernés
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Partie du projet
+      options:
+        [
+          Accueil,
+          À propos,
+          Projets,
+          Journal,
+          Accessibilité,
+          Performance,
+          Documentation,
+          Autre,
+        ]
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Contraintes
+      description: Accessibilité, compatibilité, contenu ou performance.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Critères d’acceptation
+      placeholder: "- [ ] …"
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considérées
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Vérification
+      options:
+        - label: J’ai recherché les propositions similaires.
+          required: true

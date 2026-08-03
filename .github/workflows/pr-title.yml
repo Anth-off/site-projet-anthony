@@ -1,0 +1,36 @@
+name: Titre de pull request
+
+on:
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  title:
+    name: Conventional PR title
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PR_TITLE: ${{ github.event.pull_request.title }}
+      PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+    steps:
+      # Ce workflow privilégié lit uniquement les métadonnées et ne récupère jamais le code de la PR.
+      - name: Vérifier le titre
+        shell: bash
+        run: |
+          node <<'NODE'
+          const title = process.env.PR_TITLE ?? "";
+          const author = process.env.PR_AUTHOR ?? "";
+          const match = /^(feat|fix|docs|refactor|test|build|ci|chore|perf|revert)(\([a-z0-9-]+\))?!?: (.+)$/.exec(title);
+          if (!match) {
+            console.error("Le titre doit suivre Conventional Commits.");
+            process.exit(1);
+          }
+          const subject = match[3];
+          if (author !== "dependabot[bot]" && subject[0] !== subject[0]?.toLocaleLowerCase("fr")) {
+            console.error("Le sujet doit commencer par une minuscule.");
+            process.exit(1);
+          }
+          NODE
