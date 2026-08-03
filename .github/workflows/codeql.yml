@@ -19,9 +19,12 @@ concurrency:
 jobs:
   analyze:
     name: Analyse JavaScript / TypeScript
+    # Code scanning GitHub Advanced Security sera disponible après la publication du dépôt.
+    if: github.event.repository.private == false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
+      contents: read
       security-events: write
       packages: read
     steps:

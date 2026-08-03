@@ -104,7 +104,8 @@ jobs:
 
   dependency-review:
     name: Dependency review
-    if: github.event_name == 'pull_request'
+    # GitHub Free ne fournit Dependency Review qu’une fois le dépôt public.
+    if: github.event_name == 'pull_request' && github.event.repository.private == false
     permissions:
       contents: read
     runs-on: ubuntu-latest
