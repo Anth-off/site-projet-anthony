@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import { App } from "./App";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import { SiteRouter } from "./SiteRouter";
 import "./styles.css";
 
 const root = document.querySelector<HTMLDivElement>("#root");
@@ -10,10 +10,16 @@ if (!root) {
   throw new Error("Le conteneur principal de l’application est introuvable.");
 }
 
-createRoot(root).render(
+const application = (
   <StrictMode>
     <ErrorBoundary>
-      <App />
+      <SiteRouter pathname={window.location.pathname} />
     </ErrorBoundary>
-  </StrictMode>,
+  </StrictMode>
 );
+
+if (root.childElementCount > 0) {
+  hydrateRoot(root, application);
+} else {
+  createRoot(root).render(application);
+}

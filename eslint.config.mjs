@@ -5,7 +5,15 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist/**", "coverage/**", "node_modules/**", "**/.next/**"] },
+  {
+    ignores: [
+      "dist/**",
+      "server-dist/**",
+      "coverage/**",
+      "node_modules/**",
+      "**/.next/**",
+    ],
+  },
   {
     files: ["src/**/*.{ts,tsx}"],
     extends: [
@@ -33,7 +41,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["vite.config.ts", "vitest.config.ts"],
+    files: ["vite.config.ts", "vitest.config.ts", "server/**/*.ts"],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     languageOptions: { globals: globals.node },
   },

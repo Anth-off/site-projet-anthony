@@ -7,4 +7,7 @@ export default defineConfig({
     sourcemap: true,
     target: "es2022",
   },
+  ssr: {
+    noExternal: ["react", "react-dom"],
+  },
 });

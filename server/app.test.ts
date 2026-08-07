@@ -1,0 +1,202 @@
+// @vitest-environment node
+
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { createServer, type Server } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { createRequestHandler } from "./app";
+import type { ServerConfig } from "./config";
+import type { Logger } from "./logger";
+
+const template =
+  '<!doctype html><html lang="fr"><body><div id="root"><!--app-html--></div></body></html>';
+
+function listen(server: Server): Promise<string> {
+  return new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const address = server.address();
+      if (!address || typeof address === "string") {
+        reject(new Error("Adresse de test indisponible."));
+        return;
+      }
+      resolve(`http://127.0.0.1:${address.port}`);
+    });
+  });
+}
+
+function close(server: Server): Promise<void> {
+  return new Promise((resolve, reject) => {
+    server.close((error) => {
+      if (error) reject(error);
+      else resolve();
+    });
+  });
+}
+
+describe("application server", () => {
+  let clientDirectory: string;
+  let server: Server;
+  let origin: string;
+  const info = vi.fn();
+  const error = vi.fn();
+  const testLogger: Logger = { info, error };
+
+  beforeAll(async () => {
+    clientDirectory = await mkdtemp(join(tmpdir(), "anthony-site-"));
+    await writeFile(join(clientDirectory, "robots.txt"), "User-agent: *\n");
+    await writeFile(join(clientDirectory, ".env"), "SECRET=not-public\n");
+    const assetsDirectory = join(clientDirectory, "assets");
+    await import("node:fs/promises").then(({ mkdir }) => mkdir(assetsDirectory));
+    await writeFile(join(assetsDirectory, "application.js"), "console.info('ok');\n");
+
+    const config: ServerConfig = {
+      host: "127.0.0.1",
+      port: 3000,
+      clientDirectory,
+      production: false,
+    };
+
+    server = createServer(
+      createRequestHandler({
+        config,
+        template,
+        logger: testLogger,
+        renderPage: (pathname) => {
+          if (pathname === "/erreur") {
+            throw new Error("message-secret-à-ne-pas-exposer");
+          }
+          return {
+            html: `<main>Page ${pathname}</main>`,
+            status: pathname === "/absente" ? 404 : 200,
+          };
+        },
+      }),
+    );
+    origin = await listen(server);
+  });
+
+  afterAll(async () => {
+    await close(server);
+    await rm(clientDirectory, { recursive: true, force: true });
+  });
+
+  it("expose une route de santé minimale", async () => {
+    const response = await fetch(`${origin}/api/health?ignored=secret`);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(response.headers.get("x-request-id")).toBeTruthy();
+    await expect(response.json()).resolves.toEqual({
+      data: { status: "ok" },
+      meta: { generatedAt: expect.any(String) },
+    });
+    expect(info).toHaveBeenCalledWith(
+      "request_completed",
+      expect.objectContaining({ pathname: "/api/health", status: 200 }),
+    );
+  });
+
+  it("expose le contrat de liste et de détail des projets", async () => {
+    const listResponse = await fetch(`${origin}/api/projects`);
+    const listPayload = (await listResponse.json()) as { data: Array<{ slug: string }> };
+    expect(listResponse.status).toBe(200);
+    expect(listPayload.data[0]?.slug).toBe("prepatrack");
+
+    const detailResponse = await fetch(`${origin}/api/projects/PREPATRACK`);
+    const detailPayload = (await detailResponse.json()) as { data: { name: string } };
+    expect(detailResponse.status).toBe(200);
+    expect(detailPayload.data.name).toBe("PrepaTrack");
+  });
+
+  it("normalise les erreurs API", async () => {
+    const missingProject = await fetch(`${origin}/api/projects/inconnu`);
+    const projectError = (await missingProject.json()) as {
+      error: { code: string; requestId: string };
+    };
+    expect(missingProject.status).toBe(404);
+    expect(projectError.error.code).toBe("PROJECT_NOT_FOUND");
+    expect(projectError.error.requestId).toBeTruthy();
+
+    const missingRoute = await fetch(`${origin}/api/inconnue`);
+    await expect(missingRoute.json()).resolves.toMatchObject({
+      error: { code: "API_ROUTE_NOT_FOUND" },
+    });
+
+    const invalidSlug = await fetch(`${origin}/api/projects/%E0%A4%A`);
+    expect(invalidSlug.status).toBe(400);
+    await expect(invalidSlug.json()).resolves.toMatchObject({
+      error: { code: "INVALID_PROJECT_SLUG" },
+    });
+  });
+
+  it("refuse les méthodes non prises en charge", async () => {
+    const response = await fetch(`${origin}/api/health`, { method: "POST" });
+    expect(response.status).toBe(405);
+    expect(response.headers.get("allow")).toBe("GET, HEAD");
+    await expect(response.json()).resolves.toMatchObject({
+      error: { code: "METHOD_NOT_ALLOWED" },
+    });
+  });
+
+  it("sert les ressources avec des politiques de cache adaptées", async () => {
+    const asset = await fetch(`${origin}/assets/application.js`);
+    expect(asset.status).toBe(200);
+    expect(asset.headers.get("content-type")).toContain("text/javascript");
+    expect(asset.headers.get("cache-control")).toContain("immutable");
+
+    const publicFile = await fetch(`${origin}/robots.txt`);
+    expect(publicFile.status).toBe(200);
+    expect(publicFile.headers.get("cache-control")).toBe("public, max-age=3600");
+
+    const hiddenFile = await fetch(`${origin}/.env`);
+    expect(hiddenFile.status).toBe(200);
+    expect(await hiddenFile.text()).toContain("Page /.env");
+    expect(await (await fetch(`${origin}/.env`)).text()).not.toContain("not-public");
+  });
+
+  it("rend les pages et conserve leur statut HTTP", async () => {
+    const page = await fetch(`${origin}/projets/prepatrack`);
+    expect(page.status).toBe(200);
+    expect(await page.text()).toContain("Page /projets/prepatrack");
+    expect(page.headers.get("cache-control")).toBe("no-cache");
+
+    const missingPage = await fetch(`${origin}/absente`);
+    expect(missingPage.status).toBe(404);
+    expect(await missingPage.text()).toContain("Page /absente");
+  });
+
+  it("ne renvoie pas de corps pour une requête HEAD", async () => {
+    const response = await fetch(`${origin}/api/health`, { method: "HEAD" });
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe("");
+  });
+
+  it("masque le détail des erreurs internes", async () => {
+    const response = await fetch(`${origin}/erreur`);
+    const body = await response.text();
+    expect(response.status).toBe(500);
+    expect(body).toContain("Une erreur interne est survenue");
+    expect(body).not.toContain("message-secret");
+    expect(error).toHaveBeenCalledWith(
+      "request_failed",
+      expect.objectContaining({ pathname: "/erreur", status: 500, errorType: "Error" }),
+    );
+  });
+
+  it("exige le point d’injection du rendu serveur", () => {
+    const config: ServerConfig = {
+      host: "127.0.0.1",
+      port: 3000,
+      clientDirectory,
+      production: false,
+    };
+    expect(() =>
+      createRequestHandler({
+        config,
+        template: "<html></html>",
+        renderPage: () => ({ html: "", status: 200 }),
+      }),
+    ).toThrow("point d’injection SSR");
+  });
+});

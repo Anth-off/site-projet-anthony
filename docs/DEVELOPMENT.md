@@ -8,6 +8,25 @@
 4. exécuter `npm run check` et `npm run audit:prod` ;
 5. ouvrir une pull request avec un titre Conventional Commits.
 
+## Exécution locale
+
+`npm run dev` conserve le serveur Vite rapide pour le travail quotidien sur l’interface. Pour
+tester le rendu serveur et l’API dans les mêmes conditions que la future application O2Switch :
+
+```bash
+npm run build
+npm start
+```
+
+L’adresse par défaut est `http://127.0.0.1:3000`. Les variables facultatives sont documentées
+dans `.env.example`. Node.js ne charge pas automatiquement ce fichier : définissez les valeurs
+nécessaires dans l’environnement du processus.
+
+Le build produit deux sorties non versionnées :
+
+- `dist/` pour le client statique actuel ;
+- `server-dist/` pour le futur processus Node.js.
+
 ## Conventions
 
 - TypeScript strict, sans `any` implicite ;
@@ -20,9 +39,10 @@
 ## Tests
 
 Les fonctions de contenu sont testées unitairement et le rendu principal est vérifié avec
-Testing Library. Les tests doivent interroger l’interface comme un utilisateur, notamment par
-les rôles et noms accessibles. Les seuils de couverture définis dans `vite.config.ts` ne doivent
-pas être abaissés pour masquer un manque de tests.
+Testing Library. Les routes et réponses serveur utilisent l’environnement Node.js de Vitest et
+un serveur HTTP éphémère. Les tests doivent interroger l’interface comme un utilisateur,
+notamment par les rôles et noms accessibles. Les seuils de couverture ne doivent pas être
+abaissés pour masquer un manque de tests.
 
 ## Validation manuelle
 
