@@ -12,9 +12,9 @@ mon intérêt pour l’intelligence artificielle et, bientôt, mes retours d’e
 
 ## État du projet
 
-La version `0.1.0` fournit une application minimale fonctionnelle : une page d’accueil
-responsive, accessible et construite en fichiers statiques. Les articles du journal et les
-nouveaux projets seront ajoutés progressivement dans le code.
+La version publique fournit une page d’accueil responsive et accessible. Le dépôt prépare aussi
+un serveur Node.js avec rendu React côté serveur et API interne ; la production reste statique
+jusqu’à la migration suivie séparément dans l’issue #24.
 
 Fonctionnalités disponibles :
 
@@ -38,20 +38,26 @@ npm ci
 npm run dev
 ```
 
-Le serveur local indique l’URL à ouvrir. Aucune base de données, authentification ou API
-externe n’est nécessaire.
+Le serveur local indique l’URL à ouvrir. Aucune base de données, authentification ou API externe
+n’est nécessaire pour ces fondations. Le rendu serveur peut être testé avec :
+
+```bash
+npm run build
+npm start
+```
 
 ## Commandes utiles
 
 | Commande                | Rôle                                           |
 | ----------------------- | ---------------------------------------------- |
 | `npm run dev`           | Démarrer le site localement                    |
+| `npm start`             | Démarrer le bundle serveur déjà construit      |
 | `npm run lint`          | Vérifier les règles de code et d’accessibilité |
 | `npm run format:check`  | Vérifier le formatage                          |
 | `npm run typecheck`     | Vérifier les types TypeScript                  |
 | `npm test`              | Exécuter les tests unitaires                   |
 | `npm run test:coverage` | Exécuter les tests avec seuils de couverture   |
-| `npm run build`         | Produire le site statique dans `dist/`         |
+| `npm run build`         | Produire le client et le serveur Node.js       |
 | `npm run check`         | Lancer tous les contrôles locaux               |
 | `npm run audit:prod`    | Auditer les dépendances de production          |
 
@@ -60,13 +66,15 @@ La configuration détaillée se trouve dans [INSTALLATION.md](INSTALLATION.md). 
 
 ## Architecture
 
-Le site utilise React, TypeScript et Vite. Les données de projets restent séparées des
-composants d’interface, ce qui permet d’ajouter du contenu sans toucher à la structure.
+Le site utilise React, TypeScript, Vite et les API HTTP natives de Node.js. Les données de projets
+restent séparées des composants d’interface, ce qui permet d’ajouter du contenu sans toucher à la
+structure.
 
 - `src/content/` : contenu éditorial structuré ;
 - `src/components/` : composants d’interface et gestion des erreurs ;
 - `src/types/` : contrats de données ;
 - `src/` : composition de la page et styles ;
+- `server/` : configuration, API, fichiers publics et rendu HTTP ;
 - `docs/` : décisions d’architecture et guide de développement.
 
 Voir [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) pour les invariants.
@@ -92,7 +100,8 @@ après configuration de l’environnement `production`. Le secret Actions
 
 ## Déploiement
 
-Le build statique est destiné à O2Switch. Le workflow de production reconstruira le tag,
+Le build statique `dist/` reste destiné à O2Switch tant que la migration Node.js n’est pas
+autorisée. Le workflow de production reconstruira le tag,
 ouvrira temporairement l’accès SSH du runner via l’API cPanel, puis synchronisera `dist/`.
 Il reste inopérant tant que les secrets documentés dans [INSTALLATION.md](INSTALLATION.md)
 ne sont pas ajoutés à l’environnement GitHub `production`.

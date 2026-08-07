@@ -11,9 +11,24 @@ npm ci
 npm run dev
 ```
 
-Copiez `.env.example` vers `.env.local` uniquement si une future fonctionnalité en a besoin.
-Le site actuel ne requiert aucune variable. Une variable préfixée par `VITE_` est publique et
-ne doit jamais contenir de secret.
+Le serveur Vite suffit pour travailler sur l’interface. Pour tester le rendu serveur et l’API :
+
+```bash
+npm run build
+npm start
+```
+
+Le processus écoute par défaut sur `127.0.0.1:3000`. Sa configuration facultative est la suivante :
+
+| Variable         | Valeur par défaut | Rôle                                   |
+| ---------------- | ----------------- | -------------------------------------- |
+| `APP_HOST`       | `127.0.0.1`       | Interface réseau d’écoute              |
+| `APP_PORT`       | `3000`            | Port HTTP entre `1` et `65535`         |
+| `APP_CLIENT_DIR` | `dist`            | Répertoire absolu ou relatif du client |
+
+Ces valeurs sont lues dans l’environnement du processus. `.env.example` sert uniquement de
+documentation et ne doit recevoir aucune valeur réelle. Une variable préfixée par `VITE_` est
+publique et ne doit jamais contenir de secret.
 
 ## Construction
 
@@ -22,7 +37,12 @@ npm run check
 npm run audit:prod
 ```
 
-La sortie statique prête à publier se trouve dans `dist/`.
+Deux sorties sont produites :
+
+- `dist/`, site statique qui reste la sortie publiée actuellement ;
+- `server-dist/`, bundle Node.js préparé pour la future application Passenger.
+
+Ces deux répertoires sont générés et ne doivent pas être versionnés.
 
 ## Préparation des releases GitHub
 
@@ -38,8 +58,10 @@ automatique ni aucun déploiement de production ne peut démarrer.
 
 ## Préparation d’O2Switch
 
-Le site est un frontend statique : il ne faut pas créer d’application dans « Setup Node.js
-App ». Le dossier de domaine doit recevoir le contenu de `dist/`.
+La production reste un frontend statique tant que l’issue #24 n’est pas réalisée : il ne faut pas
+encore créer d’application dans « Setup Node.js App ». Le dossier de domaine continue de recevoir
+le contenu de `dist/`. Le bundle `server-dist/` ne sera utilisé qu’après validation et autorisation
+explicite de la migration.
 
 Avant le premier déploiement :
 
